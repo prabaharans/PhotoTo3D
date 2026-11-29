@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    excludePaths:
+        - src/helpers.php
+    checkMissingIterableValueType: false
+    reportUnmatchedIgnoredErrors: false

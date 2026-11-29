@@ -1,0 +1,20 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Support both local dev and installed-as-dependency
+foreach ([__DIR__ . '/../../../autoload.php', __DIR__ . '/../vendor/autoload.php'] as $file) {
+    if (file_exists($file)) {
+        require $file;
+        break;
+    }
+}
+
+use Symfony\Component\Console\Application;
+use YourVendor\PowerPack\Console\PowerPackCommand;
+use YourVendor\PowerPack\PowerPack;
+
+$app = new Application('PowerPack CLI', PowerPack::VERSION);
+$app->add(new PowerPackCommand());
+$app->run();

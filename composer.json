@@ -1,0 +1,74 @@
+{
+    "name": "yourvendor/powerpack",
+    "description": "A production-ready PHP package with utilities, API wrapper, Laravel integration, and CLI tools",
+    "type": "library",
+    "license": "MIT",
+    "version": "1.0.0",
+    "keywords": ["php", "laravel", "utilities", "api", "cli", "sdk"],
+    "authors": [
+        {
+            "name": "Your Name",
+            "email": "you@example.com",
+            "homepage": "https://yourwebsite.com",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://github.com/yourvendor/powerpack",
+    "support": {
+        "issues": "https://github.com/yourvendor/powerpack/issues",
+        "source": "https://github.com/yourvendor/powerpack"
+    },
+    "require": {
+        "php": "^8.1",
+        "guzzlehttp/guzzle": "^7.0",
+        "symfony/console": "^6.0|^7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "orchestra/testbench": "^8.0",
+        "mockery/mockery": "^1.6",
+        "fakerphp/faker": "^1.23",
+        "phpstan/phpstan": "^1.10",
+        "laravel/pint": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "YourVendor\\PowerPack\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "YourVendor\\PowerPack\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "YourVendor\\PowerPack\\Providers\\PowerPackServiceProvider"
+            ],
+            "aliases": {
+                "PowerPack": "YourVendor\\PowerPack\\Facades\\PowerPack"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-html coverage",
+        "analyse": "phpstan analyse src --level=8",
+        "format": "pint",
+        "check": [
+            "@format",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
