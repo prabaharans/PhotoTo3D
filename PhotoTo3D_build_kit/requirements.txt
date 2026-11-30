@@ -1,0 +1,7 @@
+torch
+transformers
+pillow
+numpy
+opencv-python-headless
+imageio
+imageio-ffmpeg

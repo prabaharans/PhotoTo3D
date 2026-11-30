@@ -1,0 +1,8 @@
+# Keep line endings right on every OS (Windows CI would otherwise turn .sh files into CRLF)
+*          text=auto
+*.sh       text eol=lf
+*.bat      text eol=crlf
+*.iss      text eol=crlf
+*.py       text eol=lf
+*.yml      text eol=lf
+*.html     text eol=lf

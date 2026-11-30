@@ -1,0 +1,90 @@
+# Builds, tests and packages Photo to 3D Wallpaper for Windows, macOS and Linux (x64 + ARM64)
+# on GitHub's free runners. Push to GitHub and download the files from the "Actions" tab,
+# or push a tag like v1.0 to publish them all on the Releases page automatically.
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Windows x64",              os: windows-latest }
+          - { name: "macOS Apple Silicon",      os: macos-latest }
+          # PyTorch no longer ships Intel-Mac wheels for new versions, so this one is best-effort.
+          - { name: "macOS Intel (experimental)", os: macos-15-intel, experimental: true, extra: "torch==2.2.2 numpy<2" }
+          - { name: "Linux x64",                os: ubuntu-22.04 }
+          - { name: "Linux ARM64",              os: ubuntu-22.04-arm }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Linux system packages (tkinter + virtual display for GUI tests)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libtk8.6 libtcl8.6
+
+      - name: Install Inno Setup (Windows installer maker)
+        if: runner.os == 'Windows'
+        run: choco install innosetup -y --no-progress
+
+      - name: Install dependencies
+        shell: bash
+        env:
+          EXTRA: ${{ matrix.extra }}
+        run: |
+          python -m pip install --upgrade pip
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+          fi
+          if [ -n "$EXTRA" ]; then pip install $EXTRA; fi
+          pip install -r requirements-build.txt
+
+      - name: Run tests
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a python -m unittest discover -s tests -v
+          else
+            python -m unittest discover -s tests -v
+          fi
+
+      - name: Build and package
+        run: python build.py
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoTo3D-${{ runner.os }}-${{ runner.arch }}
+          path: release/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: packages/*
+          generate_release_notes: true
